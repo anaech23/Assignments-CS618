@@ -35,8 +35,8 @@ export async function listPostsByTag(tags, options) {
   return await listPosts({ tags }, options)
 }
 
-export async function getPostById(userId, postId) {
-  return await Post.findOne({ _id: postId, author: userId })
+export async function getPostById(postId) {
+  return await Post.findById(postId).populate('author', 'username')
 }
 
 export async function updatePost(userId, postId, updateData) {

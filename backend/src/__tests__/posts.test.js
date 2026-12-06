@@ -37,8 +37,10 @@ beforeEach(async () => {
 })
 describe('getting a post', () => {
   test('should return the full post', async () => {
-    const post = await getPostById(testUser._id, createdSamplePosts[0]._id)
-    expect(post.toObject()).toEqual(createdSamplePosts[0].toObject())
+    const post = await getPostById(createdSamplePosts[0]._id)
+    expect(post._id.toString()).toBe(createdSamplePosts[0]._id.toString())
+    expect(post.title).toBe(createdSamplePosts[0].title)
+    expect(post.contents).toBe(createdSamplePosts[0].contents)
   })
   test('should fail if the id does not exist', async () => {
     const post = await getPostById(testUser._id, '000000000000000000000000')

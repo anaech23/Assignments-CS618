@@ -6,10 +6,12 @@ export function User({ id }) {
   const userInfoQuery = useQuery({
     queryKey: ['users', id],
     queryFn: () => getUserInfo(id),
+    enabled: Boolean(id),
   })
   const userInfo = userInfoQuery.data ?? {}
   return <strong>{userInfo?.username ?? id}</strong>
 }
+
 User.propTypes = {
   id: PropTypes.string.isRequired,
 }

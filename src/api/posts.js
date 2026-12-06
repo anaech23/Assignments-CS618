@@ -12,6 +12,15 @@ export const getPosts = async (queryParams) => {
   return await res.json()
 }
 
+export const getPostById = async (postId) => {
+  const res = await fetch(`${BACKEND_URL}/posts/${postId}`)
+  if (!res.ok) {
+    return null
+  }
+  const text = await res.text()
+  return text ? JSON.parse(text) : null
+}
+
 export const createPost = async (token, post) => {
   const res = await fetch(`${BACKEND_URL}/posts`, {
     method: 'POST',
