@@ -1,7 +1,8 @@
 {
   "root": true,
   "env": {
-    "browser": true
+    "browser": true,
+    "node": true
   },
   "parserOptions": {
     "ecmaVersion": "latest",
@@ -22,6 +23,12 @@
   "overrides": [
     {
       "files": ["*.js", "*.jsx"]
+    },
+    {
+      "files": ["server.js"],
+      "env": {
+        "node": true
+      }
     }
   ]
 }
