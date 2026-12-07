@@ -2,41 +2,30 @@ import PropTypes from 'prop-types'
 import { User } from './User.jsx'
 import { Link } from 'react-router-dom'
 import slug from 'slug'
-
-export function Post({ title, contents, author, _id, fullPost = false }) {
-  const authorId =
-    typeof author === 'object' && author !== null ? author._id : author
-
+export function Post({ title, contents, author, id, fullPost = false }) {
   return (
     <article>
       {fullPost ? (
         <h3>{title}</h3>
       ) : (
-        <Link to={`/posts/${_id}/${slug(title)}`}>
+        <Link to={`/posts/${id}/${slug(title)}`}>
           <h3>{title}</h3>
         </Link>
       )}
       {fullPost && <div>{contents}</div>}
-      {authorId && (
+      {author && (
         <em>
           {fullPost && <br />}
-          Written by <User id={authorId} />
+          Written by <User {...author} />
         </em>
       )}
     </article>
   )
 }
-
 Post.propTypes = {
   title: PropTypes.string.isRequired,
   contents: PropTypes.string,
-  author: PropTypes.oneOfType([
-    PropTypes.string,
-    PropTypes.shape({
-      _id: PropTypes.string.isRequired,
-      username: PropTypes.string,
-    }),
-  ]),
-  _id: PropTypes.string.isRequired,
+  author: PropTypes.shape(User.propTypes),
+  id: PropTypes.string.isRequired,
   fullPost: PropTypes.bool,
 }

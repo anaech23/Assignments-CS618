@@ -1,0 +1,4 @@
+{
+  "schema": "https://wretched-spirit-5gp69x67q5ggc76vv-3001.app.github.dev/graphql",
+  "documents": "src/api/graphql/**/*.{js,jsx}"
+}

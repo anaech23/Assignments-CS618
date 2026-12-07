@@ -3,11 +3,14 @@ const BACKEND_URL =
   'https://blog-backend-134263622082.us-east5.run.app/api/v1'
 
 export const getPosts = async (queryParams) => {
-  const res = await fetch(
-    `${BACKEND_URL}/posts?` + new URLSearchParams(queryParams),
-  )
+  const url = `${BACKEND_URL}/posts?` + new URLSearchParams(queryParams)
+  console.log('Fetching posts from:', url)
+  const res = await fetch(url)
 
-  if (!res.ok) throw new Error('Failed to fetch posts')
+  if (!res.ok) {
+    console.error('getPosts status:', res.status, await res.text())
+    throw new Error('Failed to fetch posts')
+  }
 
   return await res.json()
 }

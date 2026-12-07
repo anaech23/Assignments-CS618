@@ -9,12 +9,14 @@ import { useEffect, useState } from 'react'
 import { postTrackEvent } from '../api/events.js'
 import { getUserInfo } from '../api/users.js'
 import { Helmet } from 'react-helmet-async'
+
 export function ViewPost({ postId }) {
   const [session, setSession] = useState()
   const trackEventMutation = useMutation({
     mutationFn: (action) => postTrackEvent({ postId, action, session }),
     onSuccess: (data) => setSession(data?.session),
   })
+
   useEffect(() => {
     let timeout = setTimeout(() => {
       trackEventMutation.mutate('startView')
@@ -25,17 +27,41 @@ export function ViewPost({ postId }) {
       else trackEventMutation.mutate('endView')
     }
   }, [])
+
   const postQuery = useQuery({
     queryKey: ['post', postId],
     queryFn: () => getPostById(postId),
   })
   const post = postQuery.data
+
+  const authorId =
+    typeof post?.author === 'string'
+      ? post.author
+      : post?.author?._id ?? post?.author?.id
+
   const userInfoQuery = useQuery({
-    queryKey: ['users', post?.author],
-    queryFn: () => getUserInfo(post?.author),
-    enabled: Boolean(post?.author),
+    queryKey: ['users', authorId],
+    queryFn: () => getUserInfo(authorId),
+    enabled: Boolean(authorId),
   })
-  const userInfo = userInfoQuery.data ?? {}
+
+  const fetchedUser = userInfoQuery.data
+  const embeddedAuthor =
+    typeof post?.author === 'object' && post?.author !== null
+      ? post.author
+      : null
+
+  const resolvedUsername =
+    typeof fetchedUser?.username === 'string'
+      ? fetchedUser.username
+      : typeof embeddedAuthor?.username === 'string'
+        ? embeddedAuthor.username
+        : ''
+
+  const authorProp = resolvedUsername
+    ? { username: resolvedUsername }
+    : undefined
+
   function truncate(str, max = 160) {
     if (!str) return str
     if (str.length > max) {
@@ -44,6 +70,7 @@ export function ViewPost({ postId }) {
       return str
     }
   }
+
   return (
     <div style={{ padding: 8 }}>
       {post && (
@@ -54,7 +81,7 @@ export function ViewPost({ postId }) {
           <meta property='og:title' content={post.title} />
           <meta property='og:article:published_time' content={post.createdAt} />
           <meta property='og:article:modified_time' content={post.updatedAt} />
-          <meta property='og:article:author' content={userInfo.username} />
+          <meta property='og:article:author' content={resolvedUsername} />
           {(post.tags ?? []).map((tag) => (
             <meta key={tag} property='og:article:tag' content={tag} />
           ))}
@@ -68,7 +95,7 @@ export function ViewPost({ postId }) {
       <hr />
       {post ? (
         <div>
-          <Post {...post} fullPost />
+          <Post {...post} fullPost id={postId} author={authorProp} />
           <hr /> <PostStats postId={postId} />
         </div>
       ) : (
@@ -77,6 +104,7 @@ export function ViewPost({ postId }) {
     </div>
   )
 }
+
 ViewPost.propTypes = {
   postId: PropTypes.string.isRequired,
 }
